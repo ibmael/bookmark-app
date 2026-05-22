@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Prism Bookmarks</title>
+    <style>
+      @import url("style.css");
+    </style>
+    <base target="_blank" />
+  </head>
+
+  <body>
+    <div class="app">
+      <header>
+        <div class="brand">
+          <div class="brand-icon">◈</div>
+          <div>
+            <h1>Prism Bookmarks</h1>
+            <div class="brand-sub">v2.0 // local-first bookmark manager</div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <div class="search-box">
+            <span class="search-icon">⌕</span>
+            <input
+              type="text"
+              id="searchInput"
+              placeholder="Search bookmarks... (Ctrl+K)"
+            />
+            <span class="search-clear" id="searchClear">×</span>
+          </div>
+          <button class="btn btn-icon" id="themeToggle" title="Toggle theme">
+            ◐
+          </button>
+          <button class="btn" id="addBtn">+ Add</button>
+        </div>
+      </header>
+
+      <div class="stats-bar" id="statsBar"></div>
+
+      <div class="tag-filter" id="tagFilter"></div>
+
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <span class="toolbar-label">Style</span>
+          <button class="btn style-btn active" data-style="brutalist">
+            Brutalist
+          </button>
+          <button class="btn style-btn" data-style="terminal">Terminal</button>
+          <button class="btn style-btn" data-style="newspaper">
+            Newspaper
+          </button>
+          <button class="btn style-btn" data-style="neon">Neon</button>
+          <button class="btn style-btn" data-style="stamp">Stamp</button>
+          <button class="btn style-btn" data-style="tape">Tape</button>
+          <button class="btn style-btn" data-style="minimal">Minimal</button>
+        </div>
+        <div class="toolbar-right">
+          <span class="toolbar-label">Sort</span>
+          <select class="sort-select" id="sortSelect">
+            <option value="newest">Newest First</option>
+            <option value="oldest">Oldest First</option>
+            <option value="az">A-Z</option>
+            <option value="za">Z-A</option>
+          </select>
+          <button class="btn btn-icon" id="exportBtn" title="Export JSON">
+            ↓
+          </button>
+          <button class="btn btn-icon" id="importBtn" title="Import JSON">
+            ↑
+          </button>
+        </div>
+      </div>
+
+      <div class="bookmark-grid style-brutalist" id="bookmarkGrid"></div>
+
+      <footer class="app-footer">
+        <span>Prism Bookmarks — all data stays in your browser</span>
+        <span><span id="kbSize">0</span> KB stored</span>
+      </footer>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modal">
+      <div class="modal">
+        <h2>Add Bookmark</h2>
+        <div class="modal-group">
+          <label class="modal-label">URL *</label>
+          <input type="text" id="urlInput" placeholder="https://example.com" />
+        </div>
+        <div class="modal-group">
+          <label class="modal-label">Title</label>
+          <input
+            type="text"
+            id="titleInput"
+            placeholder="Optional custom title"
+          />
+        </div>
+        <div class="modal-group">
+          <label class="modal-label">Tag</label>
+          <input
+            type="text"
+            id="tagInput"
+            placeholder="e.g. work, read, tools (optional)"
+          />
+        </div>
+        <div class="modal-actions">
+          <button class="btn" id="cancelBtn">Cancel</button>
+          <button class="btn active" id="saveBtn">Save Bookmark</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hidden file input for import -->
+    <input type="file" id="importFile" accept=".json" style="display: none" />
+
+    <script src="script.js"></script>
+  </body>
+</html>
