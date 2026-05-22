@@ -17,6 +17,7 @@
     -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
     sans-serif;
   --font-serif: "Georgia", "Times New Roman", "Noto Serif JP", serif;
+  --font-display: "Helvetica Neue", "Arial Black", "Impact", sans-serif;
   --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
   --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.4);
   --radius: 10px;
@@ -75,33 +76,44 @@ header {
 }
 .brand {
   display: flex;
-  align-items: center;
-  gap: 0.75rem;
+  align-items: baseline;
+  gap: 0.5rem;
 }
-.brand-icon {
-  width: 40px;
-  height: 40px;
-  background: var(--accent);
-  border-radius: var(--radius);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.3rem;
-  color: #fff;
+.brand-logo {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 5vw, 2.6rem);
   font-weight: 900;
-  box-shadow: var(--shadow-sm);
-}
-h1 {
-  font-size: clamp(1.6rem, 4vw, 2.2rem);
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.04em;
   line-height: 1;
+  color: var(--text);
+  position: relative;
+  text-transform: uppercase;
+}
+.brand-logo .logo-prism {
+  background: var(--accent);
+  color: #fff;
+  padding: 0.1em 0.25em;
+  border-radius: 4px;
+  display: inline-block;
+  transform: skew(-8deg);
+  margin-right: 0.15em;
+}
+.brand-logo .logo-prism span {
+  display: inline-block;
+  transform: skew(8deg);
+}
+.brand-logo .logo-bookmarks {
+  color: var(--text-secondary);
+  font-weight: 300;
+  letter-spacing: 0.02em;
+  font-size: 0.85em;
 }
 .brand-sub {
   font-size: 0.75rem;
   color: var(--muted);
-  margin-top: 0.15rem;
+  margin-top: 0.4rem;
   font-family: var(--font-mono);
+  letter-spacing: 0.05em;
 }
 
 .header-actions {
@@ -221,8 +233,14 @@ h1 {
   padding: 0.4rem 0.8rem;
   font-size: 0.8rem;
 }
-.sort-select {
-  padding: 0.4rem 0.8rem;
+
+/* ===== CUSTOM DROPDOWN ===== */
+.dropdown-wrap {
+  position: relative;
+  display: inline-block;
+}
+.dropdown-trigger {
+  padding: 0.5rem 2.2rem 0.5rem 0.9rem;
   background: var(--bg);
   border: 1px solid var(--border);
   color: var(--text);
@@ -230,6 +248,85 @@ h1 {
   font-size: 0.8rem;
   cursor: pointer;
   outline: none;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  appearance: none;
+  -webkit-appearance: none;
+  transition: var(--transition);
+  min-width: 140px;
+  text-align: left;
+  position: relative;
+}
+.dropdown-trigger:hover {
+  border-color: var(--accent);
+}
+.dropdown-trigger::after {
+  content: "▾";
+  position: absolute;
+  right: 0.7rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.7rem;
+  color: var(--muted);
+  transition: transform 0.2s;
+  pointer-events: none;
+}
+.dropdown-wrap.open .dropdown-trigger::after {
+  transform: translateY(-50%) rotate(180deg);
+}
+.dropdown-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 160px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: var(--shadow-md);
+  z-index: 100;
+  opacity: 0;
+  transform: translateY(-6px) scale(0.96);
+  pointer-events: none;
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+  overflow: hidden;
+}
+.dropdown-wrap.open .dropdown-menu {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: all;
+}
+.dropdown-item {
+  padding: 0.6rem 0.9rem;
+  font-size: 0.8rem;
+  color: var(--text);
+  cursor: pointer;
+  transition: var(--transition);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
+.dropdown-item:last-child {
+  border-bottom: none;
+}
+.dropdown-item:hover {
+  background: var(--elevated);
+  color: var(--accent);
+}
+.dropdown-item.active {
+  color: var(--accent);
+  font-weight: 600;
+}
+.dropdown-item .check {
+  width: 14px;
+  text-align: center;
+  font-size: 0.75rem;
+  opacity: 0;
+}
+.dropdown-item.active .check {
+  opacity: 1;
 }
 
 /* ===== STATS BAR ===== */
@@ -744,26 +841,32 @@ h1 {
 }
 
 /* ===== STYLE: MINIMAL ===== */
+.style-minimal .bookmark-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
 .style-minimal .bookmark-card {
   background: transparent;
   color: var(--text);
   border-bottom: 1px solid var(--border);
-  padding: 1.25rem 0;
+  padding: 1rem 0;
   cursor: pointer;
   position: relative;
   transition: var(--transition);
   display: flex;
   align-items: center;
   gap: 1rem;
+  width: 100%;
 }
 .style-minimal .bookmark-card:hover {
   border-bottom-color: var(--accent);
-  padding-left: 0.75rem;
+  padding-left: 0.5rem;
 }
 .style-minimal .card-favicon {
-  width: 42px;
-  height: 42px;
-  min-width: 42px;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   display: flex;
@@ -777,11 +880,13 @@ h1 {
 .style-minimal .card-content {
   flex: 1;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
 }
 .style-minimal .card-title {
   font-size: 1rem;
   font-weight: 600;
-  margin-bottom: 0.25rem;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -789,27 +894,41 @@ h1 {
 .style-minimal .card-url {
   font-size: 0.8rem;
   color: var(--muted);
-  word-break: break-all;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-family: var(--font-mono);
 }
 .style-minimal .card-tag {
   font-size: 0.7rem;
   color: var(--muted);
-  margin-left: auto;
   white-space: nowrap;
   border: 1px solid var(--border);
   padding: 0.15rem 0.5rem;
   border-radius: 12px;
+  margin-left: 0.5rem;
 }
 .style-minimal .card-meta {
-  margin-left: auto;
   font-size: 0.7rem;
   color: var(--muted);
   font-family: var(--font-mono);
   white-space: nowrap;
+  margin-left: 0.5rem;
+}
+.style-minimal .card-actions {
+  position: static;
+  opacity: 0;
+  transition: opacity 0.2s;
+  display: flex;
+  gap: 0.3rem;
+  margin-left: 0.5rem;
+  flex-shrink: 0;
+}
+.style-minimal .bookmark-card:hover .card-actions {
+  opacity: 1;
 }
 
-/* ===== CARD ACTIONS (all styles) ===== */
+/* ===== CARD ACTIONS (all other styles) ===== */
 .card-actions {
   position: absolute;
   top: 0.6rem;
@@ -1054,7 +1173,7 @@ h1 {
     justify-content: center;
   }
   .style-minimal .bookmark-card {
-    padding: 1rem 0;
+    padding: 0.875rem 0;
   }
   .card-actions {
     opacity: 1;
@@ -1073,13 +1192,15 @@ h1 {
   .search-box {
     max-width: 100%;
   }
-  .brand-icon {
-    width: 36px;
-    height: 36px;
-    font-size: 1.1rem;
+  .brand-logo {
+    font-size: 1.5rem;
   }
-  h1 {
-    font-size: 1.4rem;
+  .brand-sub {
+    font-size: 0.7rem;
+  }
+  .style-minimal .card-meta,
+  .style-minimal .card-tag {
+    display: none;
   }
 }
 

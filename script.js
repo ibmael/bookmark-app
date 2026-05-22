@@ -64,6 +64,13 @@ let currentTag = localStorage.getItem("prismTag") || "all";
 let searchQuery = "";
 let darkMode = localStorage.getItem("prismTheme") !== "light";
 
+const sortLabels = {
+  newest: "Newest First",
+  oldest: "Oldest First",
+  az: "A — Z",
+  za: "Z — A",
+};
+
 // ===== DOM =====
 const grid = document.getElementById("bookmarkGrid");
 const modal = document.getElementById("modal");
@@ -72,7 +79,9 @@ const searchClear = document.getElementById("searchClear");
 const urlInput = document.getElementById("urlInput");
 const titleInput = document.getElementById("titleInput");
 const tagInput = document.getElementById("tagInput");
-const sortSelect = document.getElementById("sortSelect");
+const sortDropdown = document.getElementById("sortDropdown");
+const sortTrigger = document.getElementById("sortTrigger");
+const sortMenu = document.getElementById("sortMenu");
 const statsBar = document.getElementById("statsBar");
 const tagFilter = document.getElementById("tagFilter");
 const themeToggle = document.getElementById("themeToggle");
@@ -136,13 +145,11 @@ function showToast(msg, type = "success") {
 function updateStats() {
   const data = JSON.stringify(bookmarks);
   kbSize.textContent = (data.length / 1024).toFixed(1);
-
   const tags = {};
   bookmarks.forEach((b) => {
     if (b.tag) tags[b.tag] = (tags[b.tag] || 0) + 1;
   });
   const tagCount = Object.keys(tags).length;
-
   statsBar.innerHTML = `
     <div class="stat-item"><span class="stat-value">${bookmarks.length}</span><span class="stat-label">Bookmarks</span></div>
     <div class="stat-item"><span class="stat-value">${tagCount}</span><span class="stat-label">Tags</span></div>
@@ -155,7 +162,6 @@ function updateTagFilter() {
     if (b.tag) tags[b.tag] = (tags[b.tag] || 0) + 1;
   });
   const sortedTags = Object.entries(tags).sort((a, b) => b[1] - a[1]);
-
   let html = `<span class="toolbar-label" style="margin:0;">Filter</span>
     <span class="tag-chip ${currentTag === "all" ? "active" : ""}" data-tag="all">All (${bookmarks.length})</span>`;
   sortedTags.forEach(([tag, count]) => {
@@ -199,13 +205,10 @@ function render() {
       (b.tag || "").toLowerCase().includes(q)
     );
   });
-
   if (currentTag !== "all") {
     filtered = filtered.filter((b) => b.tag === currentTag);
   }
-
   filtered = sortBookmarks(filtered);
-
   if (filtered.length === 0) {
     grid.innerHTML = `
       <div class="empty-state">
@@ -216,7 +219,6 @@ function render() {
     `;
     return;
   }
-
   grid.innerHTML = filtered
     .map((b, i) => {
       const fav = escapeHtml(getFavicon(b.url));
@@ -226,21 +228,17 @@ function render() {
       const tagHtml = tag ? `<span class="card-tag">${tag}</span>` : "";
       const dateStr = formatRelative(b.date);
       const fullDate = formatDate(b.date);
-
       const favHtml =
         currentStyle !== "terminal"
           ? `<div class="card-favicon">${fav}</div>`
           : "";
-
       const actionsHtml = `
       <div class="card-actions">
         <button class="card-action-btn copy" data-copy="${escapeHtml(b.url)}" title="Copy URL">⎘</button>
         <button class="card-action-btn" data-delete="${b.id}" title="Delete">×</button>
       </div>
     `;
-
       const metaHtml = `<div class="card-meta"><span class="card-date" title="${fullDate}">${dateStr}</span></div>`;
-
       if (currentStyle === "minimal") {
         return `
         <div class="bookmark-card" data-id="${b.id}" style="animation-delay: ${i * 0.04}s">
@@ -249,13 +247,12 @@ function render() {
             <div class="card-title">${title}</div>
             <div class="card-url">${domain}</div>
           </div>
-          ${tagHtml ? `<span class="card-tag">${tag}</span>` : ""}
-          <span class="card-meta">${dateStr}</span>
+          ${tagHtml}
+          <span class="card-meta" title="${fullDate}">${dateStr}</span>
           ${actionsHtml}
         </div>
       `;
       }
-
       if (currentStyle === "terminal") {
         return `
         <div class="bookmark-card" data-id="${b.id}" style="animation-delay: ${i * 0.04}s">
@@ -267,7 +264,6 @@ function render() {
         </div>
       `;
       }
-
       return `
       <div class="bookmark-card" data-id="${b.id}" style="animation-delay: ${i * 0.04}s">
         ${favHtml}
@@ -312,12 +308,33 @@ document.querySelectorAll(".style-btn").forEach((btn) => {
   });
 });
 
-// ===== EVENTS: Sort =====
-sortSelect.value = currentSort;
-sortSelect.addEventListener("change", () => {
-  currentSort = sortSelect.value;
+// ===== DROPDOWN =====
+function updateDropdown() {
+  sortTrigger.textContent = sortLabels[currentSort];
+  sortMenu.querySelectorAll(".dropdown-item").forEach((item) => {
+    item.classList.toggle("active", item.dataset.value === currentSort);
+  });
+}
+
+sortTrigger.addEventListener("click", (e) => {
+  e.stopPropagation();
+  sortDropdown.classList.toggle("open");
+});
+
+sortMenu.addEventListener("click", (e) => {
+  const item = e.target.closest(".dropdown-item");
+  if (!item) return;
+  currentSort = item.dataset.value;
+  updateDropdown();
+  sortDropdown.classList.remove("open");
   saveData();
   render();
+});
+
+document.addEventListener("click", (e) => {
+  if (!sortDropdown.contains(e.target)) {
+    sortDropdown.classList.remove("open");
+  }
 });
 
 // ===== EVENTS: Tag Filter =====
@@ -352,7 +369,6 @@ grid.addEventListener("click", (e) => {
     });
     return;
   }
-
   const deleteBtn = e.target.closest("[data-delete]");
   if (deleteBtn) {
     e.stopPropagation();
@@ -364,7 +380,6 @@ grid.addEventListener("click", (e) => {
     showToast("Bookmark deleted", "error");
     return;
   }
-
   const card = e.target.closest(".bookmark-card");
   if (card) {
     const id = parseInt(card.dataset.id);
@@ -395,20 +410,17 @@ document.getElementById("saveBtn").addEventListener("click", () => {
   let url = urlInput.value.trim();
   const title = titleInput.value.trim();
   const tag = tagInput.value.trim().toLowerCase();
-
   if (!url) {
     showToast("Please enter a URL", "error");
     return;
   }
   if (!url.startsWith("http")) url = "https://" + url;
-
   try {
     new URL(url);
   } catch {
     showToast("Invalid URL format", "error");
     return;
   }
-
   bookmarks.unshift({
     id: Date.now(),
     url,
@@ -416,7 +428,6 @@ document.getElementById("saveBtn").addEventListener("click", () => {
     tag,
     date: Date.now(),
   });
-
   saveData();
   updateTagFilter();
   render();
@@ -430,51 +441,6 @@ document.getElementById("saveBtn").addEventListener("click", () => {
   });
 });
 
-// ===== EXPORT / IMPORT =====
-document.getElementById("exportBtn").addEventListener("click", () => {
-  const data = JSON.stringify(bookmarks, null, 2);
-  const blob = new Blob([data], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `prism-bookmarks-${new Date().toISOString().split("T")[0]}.json`;
-  a.click();
-  URL.revokeObjectURL(url);
-  showToast("Bookmarks exported");
-});
-
-document.getElementById("importBtn").addEventListener("click", () => {
-  document.getElementById("importFile").click();
-});
-
-document.getElementById("importFile").addEventListener("change", (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
-
-  const reader = new FileReader();
-  reader.onload = (ev) => {
-    try {
-      const imported = JSON.parse(ev.target.result);
-      if (!Array.isArray(imported)) throw new Error("Invalid format");
-      bookmarks = imported.map((b) => ({
-        id: b.id || Date.now(),
-        url: b.url,
-        title: b.title || getDomain(b.url),
-        tag: b.tag || "",
-        date: b.date || Date.now(),
-      }));
-      saveData();
-      updateTagFilter();
-      render();
-      showToast(`Imported ${bookmarks.length} bookmarks`);
-    } catch (err) {
-      showToast("Import failed: invalid file", "error");
-    }
-  };
-  reader.readAsText(file);
-  e.target.value = "";
-});
-
 // ===== KEYBOARD =====
 document.addEventListener("keydown", (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key === "k") {
@@ -485,8 +451,9 @@ document.addEventListener("keydown", (e) => {
     e.preventDefault();
     openModal();
   }
-  if (e.key === "Escape" && modal.classList.contains("active")) {
-    closeModal();
+  if (e.key === "Escape") {
+    if (modal.classList.contains("active")) closeModal();
+    sortDropdown.classList.remove("open");
   }
 });
 
@@ -496,6 +463,7 @@ document.querySelectorAll(".style-btn").forEach((b) => {
   b.classList.toggle("active", b.dataset.style === currentStyle);
 });
 grid.className = `bookmark-grid style-${currentStyle}`;
+updateDropdown();
 updateStats();
 updateTagFilter();
 render();
